@@ -1,0 +1,58 @@
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0a;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden;font-family:'Press Start 2P',monospace}
+#game-container{text-align:center}
+canvas{border:4px solid #ffd700;image-rendering:pixelated;display:inline-block;margin-top:30px;box-shadow:0 0 40px #ffd700,0 0 80px rgba(255,215,0,0.4),0 0 120px rgba(255,69,0,0.2),inset 0 0 60px rgba(0,0,0,0.8)}
+#scanlines{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:10;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.08) 0px,rgba(0,0,0,0.08) 1px,transparent 1px,transparent 2px)}
+#overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at center,rgba(10,5,20,0.96) 0%,rgba(0,0,0,0.98) 70%,#000 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;color:#ffd700;z-index:100}
+#overlay::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,rgba(255,215,0,0.02) 0px,rgba(255,215,0,0.02) 1px,transparent 1px,transparent 3px);pointer-events:none}
+#overlay.hidden{display:none}
+#overlay.paused #start-content{display:none}
+#overlay h1{font-size:48px;margin-bottom:6px;text-shadow:0 0 30px #ff4500,4px 4px 0 #8b0000,0 0 60px #ff6600,0 0 100px rgba(255,69,0,0.4);letter-spacing:8px;animation:titlePulse 2s ease-in-out infinite}
+@keyframes titlePulse{0%,100%{text-shadow:0 0 30px #ff4500,4px 4px 0 #8b0000,0 0 60px #ff6600}50%{text-shadow:0 0 50px #ff6600,4px 4px 0 #8b0000,0 0 80px #ffaa00,0 0 120px rgba(255,170,0,0.3)}}
+#overlay .subtitle{font-size:11px;color:#ff6600;margin-bottom:20px;text-shadow:2px 2px 0 #000,0 0 20px rgba(255,102,0,0.3);letter-spacing:6px;position:relative}
+#overlay .subtitle::after{content:'';display:block;width:60%;height:2px;background:linear-gradient(90deg,transparent,#ff6600,transparent);margin:12px auto 0;opacity:0.6}
+#overlay p{font-size:8px;margin:4px 0;color:#aaa;text-shadow:1px 1px 0 #000;letter-spacing:1.5px}
+#overlay .controls-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;margin:8px 0;text-align:left}
+#overlay .controls-grid p{font-size:7px;margin:2px 0}
+#overlay .controls-grid .key{color:#ffd700;display:inline-block;min-width:60px}
+#overlay .btn{background:linear-gradient(180deg,#ff6600,#cc2200);color:#fff;border:4px solid #ffd700;padding:18px 55px;font-family:inherit;font-size:18px;cursor:pointer;margin-top:25px;text-shadow:3px 3px 0 #000;letter-spacing:3px;transition:all .15s;animation:btnGlow 1.5s ease-in-out infinite alternate;position:relative;overflow:hidden}
+#overlay .btn::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(45deg,transparent,rgba(255,255,255,0.05),transparent);transform:rotate(45deg);transition:all .3s;pointer-events:none}
+#overlay .btn:hover::after{transform:rotate(45deg) translateX(50%);}
+@keyframes btnGlow{from{box-shadow:0 0 10px #ff6600,0 0 20px rgba(255,102,0,0.3)}to{box-shadow:0 0 25px #ffaa00,0 0 40px #ff4500,0 0 60px rgba(255,69,0,0.3)}}
+#overlay .btn:hover{transform:scale(1.08);background:linear-gradient(180deg,#ff8800,#ee3300);box-shadow:0 0 30px #ffaa00,0 0 60px #ff4500,0 0 80px rgba(255,69,0,0.3)}
+#hud{position:fixed;top:0;left:50%;transform:translateX(-50%);display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:7px;z-index:50;padding:10px 24px;background:linear-gradient(180deg,rgba(15,8,0,0.98) 0%,rgba(20,15,5,0.95) 50%,rgba(30,20,5,0.9) 100%);border-bottom:3px solid #ffd700;border-left:3px solid #8B6914;border-right:3px solid #8B6914;border-radius:0 0 8px 8px;pointer-events:none;text-shadow:2px 2px 0 #000;min-width:600px;box-shadow:0 0 20px rgba(255,215,0,0.4),0 4px 20px rgba(0,0,0,0.8),inset 0 2px 0 rgba(255,215,0,0.15),inset 0 -5px 15px rgba(255,140,0,0.08)}
+#hud>div{display:flex;align-items:center;gap:6px}
+#hud>div:nth-child(2){gap:4px}
+.hp-bar{color:#00ff00;letter-spacing:2px;text-shadow:0 0 12px #00ff00,0 0 24px rgba(0,255,0,0.5),2px 2px 0 #003300}
+.pollen-counter{color:#ffd700;text-shadow:0 0 12px #ffd700,0 0 24px rgba(255,215,0,0.6),1px 1px 0 #000}
+.objective-box{background:rgba(0,0,0,0.5);border:1px solid rgba(255,215,0,0.3);border-radius:4px;padding:10px 16px;margin:8px 0;max-width:420px;text-align:center}
+.objective-box .obj-title{font-size:9px;color:#ffd700;margin-bottom:6px;text-shadow:0 0 10px #ffd700,0 0 20px rgba(255,215,0,0.3);letter-spacing:2px}
+.objective-box p{font-size:7px;color:#ccc;margin:0;line-height:1.6;text-shadow:1px 1px 0 #000}
+.objective-box .obj-highlight{color:#ffd700;text-shadow:0 0 8px #ffd700}
+#msg{font-size:15px;margin:10px 0;color:#fff;text-align:center;line-height:1.8;text-shadow:2px 2px 0 #000}
+#neo-logo{position:fixed;bottom:8px;right:15px;font-size:7px;color:rgba(255,215,0,0.5);z-index:50;pointer-events:none;text-shadow:0 0 12px #ffd700,0 0 24px rgba(255,215,0,0.6);letter-spacing:2px;animation:logoPulse 2s ease-in-out infinite alternate}
+@keyframes logoPulse{from{opacity:0.4;text-shadow:0 0 10px #ffd700}to{opacity:0.7;text-shadow:0 0 20px #ffd700,0 0 40px rgba(255,215,0,0.8)}}
+.lives span{color:#ff2222;font-size:13px;text-shadow:0 0 12px #ff0000,0 0 24px rgba(255,0,0,0.8),2px 2px 0 #550000;animation:heartBeat 1s ease-in-out infinite}
+@keyframes heartBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.15)}30%{transform:scale(1)}}
+.hud-bar{height:16px;border-radius:3px;border:2px solid #8B6914;overflow:hidden;background:linear-gradient(180deg,#1a1a1a,#2a2a2a,#1a1a1a);padding:2px;box-shadow:inset 0 0 10px rgba(0,0,0,0.8),0 0 0 1px #000}
+.en-bar{height:18px;border-color:#00aaff;min-width:140px;border-width:3px;transition:box-shadow 0.2s ease-out}
+.en-bar .hud-bar-fill{background:linear-gradient(180deg,#00ffdd,#0088ff)!important;box-shadow:0 0 12px #00aaff,inset 0 1px 0 rgba(255,255,255,0.4);transition:width 0.1s ease-out}
+@keyframes enPulse{0%,100%{opacity:1}50%{opacity:0.5}}
+.en-bar .hud-bar-fill.low{animation:enPulse 0.5s ease-in-out infinite}
+#en-label{color:#00ddff;text-shadow:0 0 12px #00aaff,0 0 20px rgba(0,170,255,0.5),2px 2px 0 #004466;font-size:9px;letter-spacing:2px;white-space:nowrap}
+.hud-bar-fill{height:100%;border-radius:2px;transition:width .12s ease-out;position:relative;overflow:hidden}
+.hud-bar-fill::before{content:'';position:absolute;top:0;left:0;right:0;height:40%;background:linear-gradient(180deg,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.1) 50%,transparent 100%);border-radius:1px 1px 0 0}
+.hud-bar-fill::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(90deg,transparent 0px,transparent 8px,rgba(0,0,0,0.15) 8px,rgba(0,0,0,0.15) 10px)}
+#score-text{color:#00ffff;text-shadow:0 0 10px #00ffff,0 0 20px #0088ff,2px 2px 0 #004466;font-size:10px}
+#lvl-text{color:#00ff88;text-shadow:0 0 10px #00ff88,0 0 20px #00cc66,1px 1px 0 #006644;font-size:9px}
+@keyframes stageGlow{0%,100%{text-shadow:0 0 10px #ff6600,0 0 20px #ff6600,0 0 30px #ff4500,2px 2px 0 #8b0000}50%{text-shadow:0 0 15px #ffaa00,0 0 30px #ff6600,0 0 45px #ff4500,2px 2px 0 #8b0000}}
+#stage-text{color:#ffd700;font-size:9px;text-shadow:0 0 10px #ff6600,0 0 20px #ff6600,0 0 30px #ff4500,2px 2px 0 #8b0000;letter-spacing:3px;animation:stageGlow 2s ease-in-out infinite}
+#pollen-color-seq{display:inline-flex;align-items:center;gap:4px;margin-left:6px}
+.pol-dot{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid rgba(255,255,255,0.4);transition:all 0.2s ease-out;box-shadow:0 0 4px rgba(255,255,255,0.2)}
+.pol-dot-current{animation:polDotPulse 0.6s ease-in-out infinite alternate;border-color:#fff;box-shadow:0 0 10px rgba(255,255,255,0.6),0 0 20px rgba(255,255,255,0.3)}
+.pol-dot-next{opacity:0.5;filter:brightness(0.6);border-color:rgba(255,255,255,0.15);transform:scale(0.85)}
+.pol-dot-done{opacity:0.15;filter:grayscale(1) brightness(0.5);border-color:rgba(100,255,100,0.3);transform:scale(0.7)}
+@keyframes polDotPulse{from{transform:scale(1.3);filter:brightness(1.3)}50%{filter:brightness(1.8)}to{transform:scale(1.6);filter:brightness(2)}}
+
+/* Floating color indicator label in HUD */
+#pol-order-label{color:#aaa;font-size:6px;letter-spacing:1px;text-shadow:0 0 6px rgba(255,255,255,0.3);margin-right:4px}

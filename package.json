@@ -1,0 +1,16 @@
+{
+  "name": "bee-war-neo-geo",
+  "version": "2.0.0",
+  "description": "A cyber-shmup arcade game built with Phaser 3",
+  "private": true,
+  "scripts": {
+    "dev": "serve . -p 3000 --no-request-logging --cors",
+    "start": "serve . -p 3000 --no-request-logging",
+    "preview": "serve . -p 3000"
+  },
+  "devDependencies": {
+    "serve": "^14.2.0"
+  },
+  "keywords": ["phaser", "game", "shmup", "arcade", "neo-geo"],
+  "license": "MIT"
+}

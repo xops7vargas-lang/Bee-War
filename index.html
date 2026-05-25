@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="BEE WAR - Un shmup arcade cybernético construido con Phaser 3">
+<title>BEE WAR</title>
+
+<!-- Preconnect to external origins -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<!-- Stylesheet -->
+<link rel="stylesheet" href="css/style.css">
+
+<!-- Favicon placeholder (emoji-based) -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x1F41D;</text></svg>">
+</head>
+<body>
+<!-- Loading indicator (hidden once Phaser is ready) -->
+<div id="boot-loader" style="position:fixed;top:0;left:0;right:0;bottom:0;background:#0a0a0a;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:999;transition:opacity .4s;pointer-events:auto">
+  <div style="font-family:'Press Start 2P',monospace;color:#ffd700;font-size:28px;margin-bottom:20px;text-shadow:0 0 30px #ff4500,4px 4px 0 #8b0000">BEE WAR</div>
+  <div style="font-family:'Press Start 2P',monospace;color:#ff6600;font-size:8px;margin-bottom:30px">LOADING...</div>
+  <div style="width:200px;height:6px;background:#1a1a1a;border:2px solid #8B6914;border-radius:4px;overflow:hidden">
+    <div id="loader-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#ff6600,#ffd700);border-radius:2px;transition:width .3s"></div>
+  </div>
+  <script>
+    // Animate loader bar
+    (function(){
+      var w=0,bar=document.getElementById('loader-bar');
+      var iv=setInterval(function(){w+=Math.random()*12+3;if(w>95){w=95;clearInterval(iv);}bar.style.width=w+'%';},200);
+      window._loaderInterval=iv;
+    })();
+  </script>
+</div>
+
+<div id="game-container">
+  <div id="hud">
+    <div>
+      <span class="hud-label" id="hp-label">HP</span>
+      <div class="hud-bar" id="hp-bar"><div class="hud-bar-fill" id="hp-fill" style="width:100%;background:#0f0"></div></div>
+    </div>
+    <div>
+      <span class="hud-label" id="en-label">⚡ENERGY</span>
+      <div class="hud-bar en-bar" id="en-bar"><div class="hud-bar-fill" id="en-fill" style="width:100%;background:linear-gradient(90deg,#00aaff,#0088ff)"></div></div>
+    </div>
+    <div><span class="hud-label" style="color:#ff6600">WPN</span><span id="wpn-text" style="color:#ffaa00;font-size:8px">LV1</span></div>
+    <div><span id="stage-text" style="color:#ffd700;font-size:8px;text-shadow:0 0 8px #ffd700">STAGE 1</span></div>
+    <div><span class="pollen-counter" id="pol-text">POL: 0/0</span><span class="hud-label" style="color:#ffd700">[<span id="carry-text">0</span>]</span><span id="pol-order-label" style="color:#888;font-size:6px;margin:0 2px">→</span><div id="pollen-color-seq"></div></div>
+    <div><span id="puzzle-progress" style="color:#cc88ff;font-size:7px;">🧩—</span></div>
+    <div><span class="hud-label">SCORE</span><span id="score-text" style="color:#fff;font-size:9px">0</span></div>
+    <div><span class="hud-label">LV</span><span id="lvl-text" style="color:#0ff;font-size:8px">1</span></div>
+    <div onclick="location.reload()" style="cursor:pointer;color:#ff4500;font-size:10px;pointer-events:auto" title="Reset">R</div>
+  </div>
+  <div id="overlay">
+    <div id="start-content">
+      <h1>BEE WAR</h1>
+      <div class="subtitle">Desarrollado por XOPS7VARGAS - PROTOTIPO</div>
+      <div class="objective-box">
+        <div class="obj-title">🎯 OBJECTIVE</div>
+        <p>Collect pollen in the <span class="obj-highlight">correct color order</span>, deliver it to the HIVE, and solve puzzles to advance through 5 stages. Defeat enemies, upgrade your weapons, and face the final MECHANICAL BEAR boss!</p>
+      </div>
+      <div class="controls-grid">
+        <p><span class="key">ARROWS/WASD</span> MOVE</p>
+        <p><span class="key">SPACE</span> FLY</p>
+        <p><span class="key">Z</span> SHOOT</p>
+        <p><span class="key">X</span> STINGER</p>
+        <p><span class="key">SHIFT</span> SHIELD</p>
+        <p><span class="key">C</span> DASH</p>
+        <p><span class="key">1-4</span> WEAPONS</p>
+        <p><span class="key">↑↓+Z</span> AIM</p>
+      </div>
+      <p style="color:#ffd700;margin-top:6px;font-size:8px">★ DELIVER POLLEN TO THE HIVE! ★</p>
+      <button class="btn" id="startBtn">START</button>
+    </div>
+    <p id="msg"></p>
+  </div>
+  <div id="scanlines"></div>
+  <div id="neo-logo">BEE WAR</div>
+</div>
+
+<!-- Inline: console.warn filter (runs immediately, no defer) -->
+<script>
+(function(){var ow=console.warn;console.warn=function(m){if(typeof m==='string'&&m.indexOf('willReadFrequently')>=0)return;ow.apply(console,arguments);};})();
+</script>
+
+<!-- Deferred loading: all scripts download in parallel, execute in order after DOM parse -->
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.87.0/dist/phaser.min.js" defer></script>
+<script src="js/audio.js" defer></script>
+<script src="js/sprites.js" defer></script>
+<script src="js/game.js" defer></script>
+</body>
+</html>
